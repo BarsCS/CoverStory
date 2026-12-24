@@ -11,3 +11,5 @@ node_modules/
 *.json
 
 __init__.py
+
+AGENTS.md

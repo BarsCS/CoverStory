@@ -1,5 +1,4 @@
 from datetime import timedelta
-from http.client import HTTPException
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_list_or_404, get_object_or_404, render
@@ -193,18 +192,10 @@ def book_detail(request: HttpRequest, slug):
 
     reviews = Review.published.filter(userbook__book__id=book.pk)
 
-    if userbook is None:
-        raise HTTPException("Userbook isn't found")
-    
-    view, created = BookView.objects.get_or_create(
-            user = request.user,
-            book = userbook.book
-        )
-
-    if created:
-        Book.objects.filter(pk = userbook.book.pk).update(
-            views = F("views") + 1
-        )
+    if request.user.is_authenticated:
+        _, created = BookView.objects.get_or_create(user=request.user, book=book)
+        if created:
+            Book.objects.filter(pk=book.pk).update(views=F("views") + 1)
 
     return render(
         request,
