@@ -1,24 +1,70 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Books{% endblock title %}
-
+{% block title %}Explore books · CoverStory{% endblock %}
 {% block head %}
-<script src="{% static "js/listbooks.js" %}" defer></script>
-{% endblock head %}
+<link rel="stylesheet" href="{% static 'src/catalog.css' %}">
+<script src="{% static 'js/catalog.js' %}" defer></script>
+{% endblock %}
 
 {% block content %}
-<div class="filter-parent">
-    <div class="filter">
-        {% for genre in genres %}
-            <a href="{% querystring genre=genre.slug %}" class="genre"> {{genre.name}} </a>
-        {% endfor %}
-        <a href="{% querystring genre=None %}" class="genre">Clear</a>
+<main class="catalog-page" data-has-next="{{ books.has_next|yesno:'true,false' }}" data-list-url="{% url 'book:list' %}">
+    <section class="catalog-intro">
+        <div class="detail-shell catalog-intro-inner">
+            <div>
+                <p class="catalog-eyebrow">The CoverStory catalog</p>
+                <h1>Explore books</h1>
+                <p class="catalog-subtitle">Find your next read, one shelf at a time.</p>
+            </div>
+            <form class="catalog-search" action="{% url 'book:list' %}" method="get" role="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+                <input name="q" type="search" value="{{ request.GET.q }}" placeholder="Search by title or author" aria-label="Search by title or author">
+            </form>
+        </div>
+    </section>
+    <div class="detail-shell catalog-layout">
+        <aside class="catalog-filters" aria-label="Filter books">
+            <h2>Filters</h2>
+            <fieldset>
+                <legend>Genre</legend>
+                <div class="filter-options">
+                    <label class="filter-option">
+                        <input type="radio" name="genre" value="" {% if not request.GET.genre %}checked{% endif %}>
+                        <span>All genres</span><small data-count="all"></small>
+                    </label>
+                    {% for genre in genres %}
+                    <label class="filter-option" data-genre-option="{{ genre.slug }}">
+                        <input type="radio" name="genre" value="{{ genre.slug }}" {% if request.GET.genre == genre.slug %}checked{% endif %}>
+                        <span>{{ genre.name }}</span><small data-count="{{ genre.slug }}"></small>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Reader rating</legend>
+                <div class="filter-options">
+                    <label class="filter-option"><input type="radio" name="rating" value="0" checked><span>Any rating</span></label>
+                    <label class="filter-option"><input type="radio" name="rating" value="4"><span>4.0 and up</span></label>
+                    <label class="filter-option"><input type="radio" name="rating" value="4.2"><span>4.2 and up</span></label>
+                </div>
+            </fieldset>
+        </aside>
+        <section class="catalog-results" aria-labelledby="catalog-heading">
+            <div class="catalog-results-heading">
+                <div><h2 id="catalog-heading">All books</h2><span class="catalog-count" role="status"></span></div>
+                <label class="catalog-sort">Sort by:
+                    <select aria-label="Sort books">
+                        <option value="title">Title A–Z</option>
+                        <option value="rating">Highest rated</option>
+                        <option value="author">Author A–Z</option>
+                    </select>
+                </label>
+            </div>
+            <div class="catalog-grid">
+                {% include "books/list.html" %}
+            </div>
+            <p class="catalog-empty" hidden>No books match your filters.</p>
+            <p class="catalog-error" hidden>Could not load the full catalog. Please refresh to try again.</p>
+        </section>
     </div>
-</div>
-
-<div class="parent-books-list">
-    <div class="books-list">
-        {% include "./list.html" %}
-    </div>
-</div>
-{% endblock content %}
+</main>
+{% endblock %}

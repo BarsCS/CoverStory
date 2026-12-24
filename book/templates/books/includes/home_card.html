@@ -1,0 +1,9 @@
+{% load thumbnail %}
+<article class="home-card">
+    <a class="home-cover" href="{{ book.get_absolute_url }}">
+        <img src="{% thumbnail book.cover 280x420 crop %}" alt="Cover of {{ book.title }}">
+    </a>
+    <h3><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h3>
+    <p class="home-author">{{ book.author }}</p>
+    <p class="home-rating"><span aria-hidden="true">★</span> {{ book.average_rating|floatformat:1 }}</p>
+</article>

@@ -1,5 +1,6 @@
-import Cookies from 'https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/+esm';
-const csrftoken = Cookies.get('csrftoken')
+import { showToast } from './toast.js';
+
+const csrftoken = document.cookie.split('; ').find(value => value.startsWith('csrftoken='))?.split('=')[1]
 
 document.addEventListener('DOMContentLoaded', () => {
     
@@ -43,21 +44,33 @@ document.addEventListener('DOMContentLoaded', () => {
             options['body'] = formData;
 
             fetch(URL, options)
-            .then((response) => response.json())
-            .then((data) => {
+            .then(async (response) => {
+                const data = await response.json();
+                if (!response.ok || data.status !== 'ok') {
+                    showToast(data.message || 'Could not save your rating.', 'error');
+                    return;
+                }
 
-                if (data['status'] === 'ok') {
-                    ratings.dataset.rate = rate;
-                } else {
-                    return false;
-                }
-                
+                return data;
             })
-            .catch(
-                () => {
-                    return false;
+            .then((data) => {
+                if (!data) {
+                    return;
                 }
-            )
+
+                ratings.dataset.rate = rate;
+                highlightStars(rate);
+
+                const reviewBox = document.querySelector('.review-box');
+                if (reviewBox) {
+                    reviewBox.hidden = false;
+                }
+
+                showToast('Your rating has been saved.', 'success');
+            })
+            .catch(() => {
+                showToast('Something went wrong. Please try again.', 'error');
+            });
         })
 
         span.addEventListener('mouseenter', (event) => {

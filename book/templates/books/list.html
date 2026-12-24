@@ -1,12 +1,14 @@
 {% load thumbnail %}
-
-{% block content %}
-    {% for book in books %}
-        <div class="book">
-            <a href="{{ book.get_absolute_url }}">
-                <img src="{% thumbnail book.cover 150x225 crop %}" alt="">
-            </a>
-            {% comment %} <p class="book-title">{{ book.title }}</p> {% endcomment %}
-        </div>
-    {% endfor %}
-{% endblock content %}
+{% for book in books %}
+<article class="catalog-book" data-title="{{ book.title }}" data-author="{{ book.author }}" data-rating="{{ book.average_rating|floatformat:'1u' }}">
+    <a class="catalog-cover" href="{{ book.get_absolute_url }}" aria-label="View {{ book.title }}">
+        {% if book.cover %}<img src="{% thumbnail book.cover 300x0 %}" alt="" loading="lazy">{% endif %}
+    </a>
+    <h3><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h3>
+    <p class="catalog-author">{{ book.author }}</p>
+    <p class="catalog-book-meta"><span class="catalog-star" aria-hidden="true">★</span> {{ book.average_rating|floatformat:1 }}
+        {% with genre=book.genre.all|first %}{% if genre %}<span aria-hidden="true">·</span> {{ genre.name }}{% endif %}{% endwith %}
+    </p>
+    <span hidden class="catalog-genres">{% for genre in book.genre.all %}<i data-genre="{{ genre.slug }}"></i>{% endfor %}</span>
+</article>
+{% endfor %}

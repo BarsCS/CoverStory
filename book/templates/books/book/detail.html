@@ -1,49 +1,131 @@
 {% extends "base.html" %}
-{% load thumbnail %}
-{% load static %}
-{% block title %}{{ book.title }}{% endblock title %}
-
+{% load thumbnail static %}
+{% block title %}{{ book.title }} · CoverStory{% endblock %}
 {% block head %}
-<script type="module" src="{% static "js/rate.js" %}"></script>
-{% endblock head %}
+<link rel="stylesheet" href="{% static 'src/book-detail.css' %}">
+<script type="module" src="{% static 'js/rate.js' %}"></script>
+<script type="module" src="{% static 'js/review_submition.js' %}"></script>
+<script src="{% static 'js/book-detail.js' %}" defer></script>
+{% endblock %}
 
 {% block content %}
-<div class="detail-container">
-    <div class="detail-main">
-        <div class="detail-image">
-            <img src="{% thumbnail book.cover 300x0 crop %}" alt="">
-            <div class="ratings-wrapper">
-                <div class="ratings" 
-                data-user="{{ request.user.is_authenticated|lower }}" 
-                data-bookid="{{ book.id }}" 
-                data-rate="{{ rate|default_if_none:'0' }}" 
-                data-rateurl ="{% url "book:rate" %}" 
-                data-loginurl="{% url "account:login" %}" 
-                data-bookurl="{{ book.get_absolute_url }}">
-                    <span data-rating="5">&#9733;</span>
-                    <span data-rating="4">&#9733;</span>
-                    <span data-rating="3">&#9733;</span>
-                    <span data-rating="2">&#9733;</span>
-                    <span data-rating="1">&#9733;</span>
+<main class="book-detail-page detail-shell" data-user="{{ request.user.id|default:0 }}" data-book="{{ book.id }}">
+    <nav class="detail-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'book:list' %}">Explore</a><span>/</span>
+        {% with genre=book.genre.first %}
+        {% if genre %}<a href="{% url 'book:list' %}?genre={{ genre.slug }}">{{ genre.name }}</a><span>/</span>{% endif %}
+        {% endwith %}
+        <span aria-current="page">Book details</span>
+    </nav>
+
+    <section class="book-hero" aria-labelledby="book-title">
+        <figure class="book-cover-card">
+            {% if book.cover %}
+            <img src="{% thumbnail book.cover 360x0 %}" alt="{{ book.title }} cover">
+            {% endif %}
+            <figcaption>Published <span>/</span> {{ book.published_date|date:"Y" }}</figcaption>
+        </figure>
+        <div class="book-summary">
+            <p class="catalog-kicker">The CoverStory catalog</p>
+            <h1 id="book-title">{{ book.title }}</h1>
+            <p class="book-author">by {{ book.author }}</p>
+            <div class="book-rating-line">
+                <div class="ratings" data-user="{{ request.user.is_authenticated|lower }}" data-bookid="{{ book.id }}"
+                     data-rate="{{ rate|default_if_none:'0' }}" data-rateurl="{% url 'book:rate' %}"
+                     data-loginurl="{% url 'account:login' %}" data-bookurl="{{ book.get_absolute_url }}"
+                     data-has_reviewed="{{ has_reviewed }}" aria-label="Rate this book">
+                    <span data-rating="5" role="button" tabindex="0" aria-label="Rate 5 out of 5">★</span>
+                    <span data-rating="4" role="button" tabindex="0" aria-label="Rate 4 out of 5">★</span>
+                    <span data-rating="3" role="button" tabindex="0" aria-label="Rate 3 out of 5">★</span>
+                    <span data-rating="2" role="button" tabindex="0" aria-label="Rate 2 out of 5">★</span>
+                    <span data-rating="1" role="button" tabindex="0" aria-label="Rate 1 out of 5">★</span>
+                </div>
+                <strong>{{ book.average_rating|floatformat:1 }}</strong>
+                <span class="rating-count"></span>
+            </div>
+            <div class="book-tags">
+                {% for tag in book.genre.all|slice:":3" %}<a href="{% url 'book:list' %}?genre={{ tag.slug }}">{{ tag.name }}</a>{% endfor %}
+            </div>
+            <p class="book-description">{{ book.annotation }}</p>
+            <div class="book-actions">
+                <a class="detail-button primary" href="{% if request.user.is_authenticated %}{% url 'account:profile' username=request.user.username %}{% else %}{% url 'account:login' %}?next={{ book.get_absolute_url|urlencode }}{% endif %}">
+                    {% if has_userbook %}On my shelf ✓{% else %}My shelves{% endif %}
+                </a>
+                {% if request.user.is_authenticated and not has_reviewed %}
+                <button class="detail-button write-review-button" type="button">Write a review</button>
+                {% endif %}
+                <button class="detail-button share-button" type="button">Share</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="book-content-grid" id="reviews">
+        <div class="ratings-and-reviews">
+            <div class="section-heading">
+                <h2>Ratings &amp; reviews</h2>
+                <select class="sort-button" aria-label="Sort reviews">
+                    <option value="recent">Most recent</option>
+                    <option value="high">Highest rated</option>
+                    <option value="low">Lowest rated</option>
+                </select>
+            </div>
+            <div class="rating-summary" data-average="{{ book.average_rating }}">
+                <div class="rating-score"><strong>{{ book.average_rating|floatformat:1 }}</strong><span class="score-stars" aria-hidden="true">★★★★★</span></div>
+                <span class="rating-total rating-count"></span>
+                <div class="rating-bars">
+                    {% for star in "54321" %}
+                    <div data-star="{{ star }}"><span>{{ star }} ★</span><i><b></b></i><em>0%</em></div>
+                    {% endfor %}
+                </div>
+                <div class="rating-values" hidden>
+                    {% for entry in book.book_users.all %}{% if entry.rate %}<i data-rate="{{ entry.rate }}"></i>{% endif %}{% endfor %}
                 </div>
             </div>
-            <span class="times-rated">
-                <span class="count">{{ total_views }}</span>
-                view{{ total_views|pluralize }}
-            </span>
-        </div>
-        <div class="about">
-            <div class="title-wrapper">
-                <h1>{{ book.title }}</h1>
-                <span class="bookmark">
-                    <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="40" viewBox="0 0 48 48">
-                        <path d="M36.5,43c-0.309,0-0.616-0.095-0.876-0.283L24,34.348l-11.624,8.369c-0.458,0.329-1.06,0.375-1.561,0.118	C10.315,42.579,10,42.063,10,41.5v-30C10,7.916,12.916,5,16.5,5h15c3.584,0,6.5,2.916,6.5,6.5v30c0,0.563-0.315,1.079-0.816,1.335	C36.968,42.945,36.734,43,36.5,43z"></path>
-                    </svg>
-                </span>
+
+            {% if request.user.is_authenticated and not has_reviewed %}
+            <div class="review-box" hidden>
+                <form class="submit-review-form" data-url="{% url 'book:review' %}" data-book="{{ book.id }}" method="post">
+                    {% csrf_token %}
+                    <textarea name="review" placeholder="Share your thoughts about this book..." class="review-textarea" rows="5" required></textarea>
+                    <button type="submit" class="detail-button primary">Publish review</button>
+                </form>
             </div>
-            <hr class="separate-title">
-            <p>{{ book.annotation }}</p>
+            {% endif %}
+            <div class="reviews-list">
+                {% for review in reviews %}
+                <article class="review" data-rate="{{ review.userbook.rate|default:0 }}" data-date="{{ review.published_at|date:'U' }}">
+                    <header class="review-author">
+                        {% if review.userbook.user.profile.avatar %}
+                        <img src="{{ review.userbook.user.profile.avatar.url }}" alt="" class="review-avatar">
+                        {% else %}
+                        <span class="review-avatar review-avatar-placeholder" aria-hidden="true">{{ review.userbook.user.username|first|upper }}</span>
+                        {% endif %}
+                        <div><p class="review-username">{{ review.userbook.user.username }}</p>
+                        <p class="review-meta">{{ review.published_at|date:"F j" }} · {{ review.userbook.get_status_display }}</p></div>
+                    </header>
+                    <div class="review-stars" aria-label="{{ review.userbook.rate|default:0 }} out of 5">
+                        {% for star in "12345" %}{% if forloop.counter <= review.userbook.rate|default:0 %}★{% else %}<span>★</span>{% endif %}{% endfor %}
+                    </div>
+                    <p class="review-content">{{ review.review }}</p>
+                </article>
+                {% empty %}
+                <p class="empty-reviews">No reviews yet.</p>
+                {% endfor %}
+            </div>
+            {% if reviews|length > 2 %}
+            <button class="see-all-button" type="button">See all reviews <span>→</span></button>
+            {% endif %}
         </div>
-    </div>
-</div>
-{% endblock content %}
+        <aside class="book-side">
+            {% if has_userbook %}
+                {% for entry in book.book_users.all %}
+                    {% if entry.user_id == request.user.id %}{% include "books/includes/detail_sidebar.html" with userbook=entry %}{% endif %}
+                {% endfor %}
+            {% else %}
+                {% include "books/includes/detail_sidebar.html" %}
+            {% endif %}
+        </aside>
+    </section>
+</main>
+{% endblock %}
+

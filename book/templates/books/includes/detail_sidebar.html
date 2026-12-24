@@ -1,0 +1,24 @@
+<section class="side-card reading-card">
+    <div class="side-card-heading">
+        <h2>Reading progress</h2>
+        <span class="status-pill">{% if userbook %}{{ userbook.get_status_display }}{% else %}Reading{% endif %}</span>
+    </div>
+    <div class="progress-label"><span class="progress-copy">{{ userbook.pages_read|default:0 }} pages read</span></div>
+    <div class="progress-track"><b></b></div>
+    {% if userbook %}<p class="progress-date">Last logged on {{ userbook.updated_at|date:"F j" }}</p>{% endif %}
+    {% if request.user.is_authenticated %}
+    <button class="detail-button primary update-progress-button" type="button" data-pages="{{ userbook.pages_read|default:0 }}">Update progress</button>
+    {% else %}
+    <a class="detail-button primary" href="{% url 'account:login' %}?next={{ book.get_absolute_url|urlencode }}">Log in to track</a>
+    {% endif %}
+</section>
+<section class="side-card notes-card">
+    <div class="side-card-heading"><h2>Personal notes</h2><span class="status-pill">Private</span></div>
+    <p class="note-empty">Only you can see what you write here.</p>
+    {% if userbook.notes %}
+    <div class="personal-note"><span>P. {{ userbook.pages_read }}</span><p>{{ userbook.notes }}</p></div>
+    {% endif %}
+    {% if request.user.is_authenticated %}
+    <button class="detail-button add-note-button" type="button">+ Add note</button>
+    {% endif %}
+</section>

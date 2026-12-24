@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}CoverStory{% endblock title %}
+
+{% block head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,520;0,9..144,600;1,9..144,500&display=swap" rel="stylesheet">
+{% endblock head %}
+
+{% block content %}
+<div class="home">
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <p class="hero-kicker"><span aria-hidden="true">✦</span> The Sunday edition / No. 08</p>
+            <h1 id="hero-title">Good books. <em>Better company.</em></h1>
+            <p class="hero-lead">Find your next great read, keep the ones you love close, and trade stories with people who get it.</p>
+            <div class="hero-actions">
+                <a class="btn-light" href="{% url "book:list" %}">Explore books <span aria-hidden="true">→</span></a>
+                {% if request.user.is_authenticated %}
+                <a class="btn-ghost" href="{% url "account:profile" username=request.user.username %}">Visit my shelves</a>
+                {% else %}
+                <a class="btn-ghost" href="{% url "account:login" %}">Visit my shelves</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-scene" aria-hidden="true">
+            <div class="scene-window"></div>
+            <div class="scene-light"></div>
+            <div class="scene-desk"></div>
+            <div class="scene-stack">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="scene-cup"></div>
+            <div class="scene-book">
+                <span></span>
+                <span></span>
+            </div>
+            <p class="scene-caption">The art of reading slowly</p>
+        </div>
+    </section>
+
+    <section class="home-shelf" aria-labelledby="popular-title">
+        <header class="shelf-head">
+            <div>
+                <p class="eyebrow"><span>01</span> / The reading room</p>
+                <h2 id="popular-title">Popular this week</h2>
+                <p class="shelf-sub">The books readers can't stop talking about.</p>
+            </div>
+            <a class="shelf-more" href="{% url "book:list" %}">View all popular <span aria-hidden="true">→</span></a>
+        </header>
+        <div class="home-row">
+            {% for book in popular_books|slice:":6" %}
+                {% include "books/includes/home_card.html" %}
+            {% empty %}
+                <p class="shelf-empty">No books to show yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="home-shelf" aria-labelledby="trending-title">
+        <header class="shelf-head">
+            <div>
+                <p class="eyebrow"><span>02</span> / The reading room</p>
+                <h2 id="trending-title">Trending this week</h2>
+                <p class="shelf-sub">The books gathering readers over the last week.</p>
+            </div>
+            <a class="shelf-more" href="{% url "book:list" %}">View all trending <span aria-hidden="true">→</span></a>
+        </header>
+        <div class="home-row">
+            {% for book in trending_books|slice:":6" %}
+                {% include "books/includes/home_card.html" %}
+            {% empty %}
+                <p class="shelf-empty">No books to show yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock content %}

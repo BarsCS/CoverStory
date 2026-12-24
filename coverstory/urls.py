@@ -4,9 +4,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
+    path('', include('book.urls', namespace='book')),
     path('admin/', admin.site.urls),
     path('account/', include('account.urls', namespace='account')),
-    path('book/', include('book.urls', namespace='book'))
 ]
 
 if settings.DEBUG:
