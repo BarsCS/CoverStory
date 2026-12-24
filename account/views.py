@@ -101,7 +101,7 @@ def follow(request: HttpRequest):
                         "status": "error",
                         "detail": "Provide numeric ID",
                     },
-                    status=404,
+                    status=400,
                 )
 
         except (Profile.DoesNotExist, Profile.MultipleObjectsReturned):

@@ -132,11 +132,6 @@ def review(request: HttpRequest):
                 {"status": "error", "message": "Book doesn't exist"}, status=400
             )
 
-        except ValueError:
-            return JsonResponse(
-                {"status": "error", "message": "ID has to be numeric"}, status=400
-            )
-
         except UserBook.DoesNotExist:
             return JsonResponse(
                 {"status": "error", "message": "You have to rate the book"}, status=400
@@ -235,15 +230,18 @@ def book_rate(request: HttpRequest):
         return JsonResponse({"status": "error"}, status=400)
 
     if book_id and rate:
-
         try:
+            book_id = int(book_id)
             book = Book.objects.get(id=book_id)
 
-            userbook, is_created = UserBook.objects.update_or_create(
+            UserBook.objects.update_or_create(
                 user=request.user, book=book, defaults={"rate": rate}
             )
 
             return JsonResponse({"status": "ok"})
+
+        except ValueError:
+            return JsonResponse({"status": "error"}, status=400)
 
         except (Book.DoesNotExist, Book.MultipleObjectsReturned):
             return JsonResponse({"status": "error"}, status=400)
