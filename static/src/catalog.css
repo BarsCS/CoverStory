@@ -156,6 +156,7 @@
 .catalog-book:nth-child(6n + 5) { --cover-bg: #dae1eb; }
 .catalog-book:nth-child(6n + 6) { --cover-bg: #eee2bd; }
 .catalog-cover {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -165,7 +166,8 @@
     background: var(--cover-bg);
 }
 .catalog-cover img {
-    width: auto;
+    position: absolute;
+    width: 58%;
     height: 84%;
     max-width: 76%;
     object-fit: contain;
