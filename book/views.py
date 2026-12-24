@@ -1,4 +1,5 @@
 from datetime import timedelta
+from http.client import HTTPException
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_list_or_404, get_object_or_404, render
@@ -10,8 +11,7 @@ from django.db.models.aggregates import Count
 from django.db.models import F, Q
 from django.conf import settings
 
-from book.models import Book, UserBook, Review
-
+from book.models import Book, BookView, UserBook, Review
 
 def home(request: HttpRequest):
 
@@ -169,9 +169,11 @@ def book_detail(request: HttpRequest, slug):
 
     book = get_object_or_404(Book, slug=slug)
     rate = None
+    userbook = None
 
     has_reviewed = False
     has_userbook = False
+
 
     if request.user.is_authenticated:
 
@@ -185,16 +187,24 @@ def book_detail(request: HttpRequest, slug):
 
         rate = userbook.rate if userbook else None
 
-        user_identifier = f"user:{request.user.pk}"
-
     else:
         if not request.session.session_key:
             request.session.create()
 
-        user_identifier = f"session:{request.session.session_key}"
-
     reviews = Review.published.filter(userbook__book__id=book.pk)
 
+    if userbook is None:
+        raise HTTPException("Userbook isn't found")
+    
+    view, created = BookView.objects.get_or_create(
+            user = request.user,
+            book = userbook.book
+        )
+
+    if created:
+        Book.objects.filter(pk = userbook.book.pk).update(
+            views = F("views") + 1
+        )
 
     return render(
         request,

@@ -30,6 +30,30 @@ class Book(models.Model):
         return reverse('book:detail', args=[self.slug])
 
 
+class BookView(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="book_views"
+    )
+
+    book = models.ForeignKey(
+        Book,
+        on_delete=models.CASCADE,
+        related_name="user_views"
+    )
+
+    viewed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "book"],
+                name="unique_user_book_view"
+            )
+        ]
+
+
 class UserBookshelf(models.Model):
 
     name = models.CharField(max_length=100)
