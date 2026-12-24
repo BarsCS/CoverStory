@@ -8,9 +8,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.db.models.aggregates import Count
 from django.db.models import F, Q
-from django.conf import settings
 
-from book.models import Book, BookView, UserBook, Review
+from book.models import Book, BookView, UserBook, Review, UserBookshelf
 
 def home(request: HttpRequest):
 
@@ -114,9 +113,20 @@ def review(request: HttpRequest):
             )
 
         try:  # Try to get book and related userbook to apply it to the review later
+            book_id = int(book_id)
             book = Book.objects.get(id=book_id)
             userbook = UserBook.objects.get(book=book, user=request.user)
 
+            if not userbook.rate:
+                return JsonResponse(
+                    {"status": "error", "message": "You have to rate the book"}, status=400
+                )
+
+        except ValueError:
+            return JsonResponse(
+                {"status": "error", "message": "Provide numeric ID"}, status=400
+            )
+        
         except Book.DoesNotExist:
             return JsonResponse(
                 {"status": "error", "message": "Book doesn't exist"}, status=400
@@ -129,7 +139,7 @@ def review(request: HttpRequest):
 
         except UserBook.DoesNotExist:
             return JsonResponse(
-                {"status": "error", "message": "UserBook doesn't exist"}, status=400
+                {"status": "error", "message": "You have to rate the book"}, status=400
             )
 
         except UserBook.MultipleObjectsReturned:

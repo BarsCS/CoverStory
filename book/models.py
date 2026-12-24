@@ -1,12 +1,10 @@
 from decimal import Decimal
 
 from django.db import models
-from django.db.models import F, Q
-from django.db.models.aggregates import Count, Sum
+from django.db.models.aggregates import Avg
 from django.urls import reverse
 from django.contrib.auth.models import User
 from taggit.managers import TaggableManager
-from django.core.validators import MaxValueValidator, MinValueValidator
 
 
 class Book(models.Model):
@@ -105,18 +103,13 @@ class UserBook(models.Model):
 
             default_bookshelf.user_books.add(self)
 
+        average = UserBook.objects.filter(book = self.book).aggregate(average=Avg("rate", default=0))
+
+        self.book.average_rating = Decimal(str(average["average"])) 
+            
+        self.book.save(update_fields=["average_rating"])
     
-        user_count = UserBook.objects.filter(book = self.book).count()
-        rate_sum = UserBook.objects.filter(book = self.book).aggregate(sum=Sum("rate"))
-
-        if user_count:
-            new_average_rating = rate_sum["sum"] / user_count
-
-            self.book.average_rating = new_average_rating
-        
-            self.book.save(update_fields=["average_rating"])
-
-
+    
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=['user', 'book'], name='unique_user_book')

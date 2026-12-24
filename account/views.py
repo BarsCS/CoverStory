@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
+from django.contrib.auth.password_validation import validate_password
 
 from .models import Profile, Follow
 from .forms import UserRegisterForm, ProfileRegisterForm
@@ -85,12 +86,22 @@ def follow(request: HttpRequest):
 
     if action and profile_id:
         try:
+            profile_id = int(profile_id)
             profile_to = Profile.objects.get(id=profile_id)
             profile_from = Profile.objects.get(user_id=request.user.pk)
 
             if profile_to == profile_from:
                 return JsonResponse(
                     {"status": "error", "detail": "Cannot follow yourself"}, status=400
+                )
+
+        except ValueError:
+            return JsonResponse(
+                    {
+                        "status": "error",
+                        "detail": "Provide numeric ID",
+                    },
+                    status=404,
                 )
 
         except (Profile.DoesNotExist, Profile.MultipleObjectsReturned):
