@@ -1,4 +1,4 @@
-# 📚 CoverStory
+# 📚 CoverStory (Still developing)
 
 **CoverStory** is a Django-based web application designed for book lovers to track their reading progress, organize personal bookshelves, search for canonical books, and share reviews and ratings.
 
