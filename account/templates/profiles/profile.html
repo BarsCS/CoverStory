@@ -37,6 +37,7 @@
       </span>
       {% endif %}
       <h1>{{ profile.name }}</h1>
+      {% if request.user == profile.user %}<a href="{% url 'account:user_bookshelves' %}">Manage my shelves</a>{% endif %}
       <div class="stats">
         <span class="total-followers">
           {% with total_followers=profile.followers.all.count %}

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from http.client import HTTPException
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_list_or_404, get_object_or_404, render
@@ -45,7 +46,7 @@ def home(request: HttpRequest):
         "books/home.html",
         {
             "popular_books": popular_books,
-            "trending_books": trending_books
+            "trending_books": trending_books,
         }
     )
 

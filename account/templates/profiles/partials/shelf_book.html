@@ -1,0 +1,8 @@
+{% load thumbnail %}
+<article class="shelf-book">
+    <a class="shelf-book-cover" href="{{ book.get_absolute_url }}" aria-label="View {{ book.title }}">
+        {% if book.cover %}<img src="{% thumbnail book.cover 120x180 %}" alt="" width="120" height="180" loading="lazy">{% endif %}
+    </a>
+    <h3><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h3>
+    <p class="shelf-author">{{ book.author }}</p>
+</article>

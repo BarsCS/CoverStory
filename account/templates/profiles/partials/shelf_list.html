@@ -1,0 +1,13 @@
+{% for book in page %}
+  {% if forloop.last and page.has_next %}
+    <div
+      class="item"
+      hx-get="?page={{ page.next_page_number }}"
+      hx-trigger="revealed"
+      hx-swap="afterend">
+      {{ book.name }}
+    </div>
+  {% else %}
+    {% include "profiles/partials/shelf_book.html" %}
+  {% endif %}
+{% endfor %}

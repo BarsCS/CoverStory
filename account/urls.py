@@ -12,6 +12,7 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('follow/', views.follow, name='follow'),
     path('edit/', views.edit_profile, name='edit'),
+    path('shelves/<slug:slug>', views.bookshelf, name='user_bookshelves'),
     path('<str:username>/', views.profile, name='profile'),
 ]
 

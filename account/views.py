@@ -6,11 +6,65 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 from django.contrib.auth.password_validation import validate_password
+from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
 
 from .models import Profile, Follow
 from .forms import UserRegisterForm, ProfileRegisterForm
+from django.db.models import Prefetch
 
-from book.models import UserBook, UserBookshelf
+from book.models import UserBook, UserBookshelf, Book
+
+
+@login_required
+def bookshelf(request: HttpRequest, slug = "General"):
+
+    #Get all bookshelves
+    bookshelves = UserBookshelf.objects.filter(user = request.user)
+
+    bookshelf = bookshelves.filter(slug = slug).first()
+
+    if not bookshelf:
+        return
+    
+    #Get books of specific bookshelf
+    user_books = bookshelf.user_books.all()\
+
+    books = Book.objects.filter(id__in = user_books.values_list("book", flat=True))
+
+    paginator = Paginator(books, 24)
+    page_number = request.GET.get('page', 1)
+    page = paginator.get_page(page_number)
+
+    try:
+        books = paginator.page(page)  # type: ignore
+
+    except PageNotAnInteger:
+        books = paginator.page(1)
+
+    except EmptyPage:
+        books = paginator.page(paginator.num_pages)
+
+    if request.htmx:
+        return render(
+                request,
+                "books/list.html",
+                {
+                    "books": books,
+                    "page": page
+                }
+            )
+
+    return render(
+        request,
+        "profiles/my_shelves.html",
+        {
+            "bookshelves": bookshelves,
+            "books": books,
+            "bookshelf": bookshelf,
+            "page": page
+        }
+    )
+
 
 @login_required
 @require_POST

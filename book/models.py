@@ -5,6 +5,7 @@ from django.db.models.aggregates import Avg
 from django.urls import reverse
 from django.contrib.auth.models import User
 from taggit.managers import TaggableManager
+from django.utils.text import slugify
 
 
 class Book(models.Model):
@@ -55,6 +56,7 @@ class BookView(models.Model):
 class UserBookshelf(models.Model):
 
     name = models.CharField(max_length=100)
+    slug = models.SlugField(max_length=100, unique=True, blank=True)
     description = models.TextField(max_length=4000, blank=True)
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_bookshelves')
@@ -62,6 +64,11 @@ class UserBookshelf(models.Model):
 
     def __str__(self):
         return f'Bookshelf {self.name} of {self.user.username}'
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
     
 
 class UserBook(models.Model):

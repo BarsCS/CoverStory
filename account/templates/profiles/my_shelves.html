@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My shelves · CoverStory{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'src/my-shelves.css' %}?v=2">
+<style>
+    .shelves-layout { grid-template-columns: minmax(120px, 18.6%) minmax(0, 1fr); }
+    .shelf-workspace { display: grid; gap: var(--shelf-gap); min-width: 0; }
+    .shelf-section { display: grid; grid-template-columns: minmax(0, 2.48fr) minmax(150px, 1fr); gap: var(--shelf-gap); align-items: start; scroll-margin-top: 16px; }
+    .shelf-section-main { min-width: 0; }
+    .shelf-list a { display: flex; justify-content: space-between; gap: 6px; padding: 5px 6px; border-radius: 4px; font-size: clamp(10px, .95vw, 14px); }
+    .shelf-list a:hover, .shelf-list a:focus-visible { background: #dfe3d8; }
+    .shelf-list a small { color: var(--detail-muted); }
+    .shelf-section .shelf-settings-form[hidden] { display: none; }
+    .shelf-settings-form input[readonly], .shelf-settings-form textarea[readonly] { cursor: default; }
+    .shelf-button:disabled { opacity: .65; cursor: not-allowed; }
+    @media (max-width: 850px) {
+        .shelf-section { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+        .shelves-layout { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<main class="shelves-page detail-shell">
+    <header class="shelves-intro">
+        <div>
+            <p class="shelves-eyebrow">Your library</p>
+            <h1>My shelves</h1>
+            <p>Keep track of what you’re reading, and make space for what’s next.</p>
+        </div>
+        <button class="shelf-button primary" type="button" disabled title="Shelf creation is not available yet">+ New shelf</button>
+    </header>
+    <div class="shelves-layout">
+
+        <aside class="shelves-nav" aria-label="Shelf navigation">
+            {% if want_to_read is not None or currently_reading is not None or finished is not None %}
+            <h2>Reading lists</h2>
+            <div class="shelf-list">
+                {% if want_to_read is not None %}<a href="#want-to-read"><span>Want to read</span><small>{{ want_to_read|length }}</small></a>{% endif %}
+                {% if currently_reading is not None %}<a href="#currently-reading"><span>Currently reading</span><small>{{ currently_reading|length }}</small></a>{% endif %}
+                {% if finished is not None %}<a href="#finished"><span>Finished</span><small>{{ finished|length }}</small></a>{% endif %}
+            </div>
+            {% endif %}
+            <h2>Custom shelves</h2>
+            <div class="shelf-list">
+                {% for entry in bookshelves %}
+                <a href="{% url "account:user_bookshelves" slug=entry.slug %}"><span>{{ entry.name }}</span><small>{{ entry.user_books.all|length }}</small></a>
+                {% empty %}
+                <p class="shelf-empty">No shelves yet.</p>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <div class="shelf-workspace">
+
+            <section class="shelf-section" id="shelf-{{ shelf.pk }}" aria-labelledby="shelf-title-{{ shelf.pk }}">
+                <div class="shelf-section-main">
+                    <header class="selected-shelf">
+                        <div>
+                            <h2 id="shelf-title-{{ shelf.pk }}">{{ bookshelf.name }}</h2>
+                            {% if bookshelf.description %}<p class="selected-description">{{ bookshelf.description }}</p>{% endif %}
+                        </div>
+                    </header>
+                    <div class="shelf-toolbar">
+                        <span class="shelf-count">{{ bookshelf.user_books.all|length }} book{{ shelf.user_books.all|length|pluralize }}</span>
+                        <a class="shelf-button primary" href="{% url 'book:list' %}">Explore books</a>
+                    </div>
+
+                    <div class="shelf-books">
+                        {% include "profiles/partials/shelf_list.html" with cover_size="120x180" %}
+                    </div>
+                </div>
+                <aside class="shelf-settings" aria-label="Settings for {{ bookshelf.name }}">
+                    <h2>Shelf settings</h2>
+                    <div class="shelf-settings-form">
+                        <label>Name <input value="{{ bookshelf.name }}" readonly></label>
+                        <label>Description <textarea rows="3" readonly>{{ bookshelf.description }}</textarea></label>
+                    </div>
+                </aside>
+            </section>
+
+            {% if want_to_read is not None %}
+            <section class="shelf-section-main" id="want-to-read">
+                <header class="selected-shelf"><h2>Want to read</h2></header>
+                <div class="shelf-toolbar"><span class="shelf-count">{{ want_to_read|length }} book{{ want_to_read|length|pluralize }}</span></div>
+                <div class="shelf-books">
+                    {% for entry in want_to_read %}{% include "profiles/partials/shelf_book.html" %}
+                    {% empty %}<p class="shelf-empty">No books to read yet.</p>{% endfor %}
+                </div>
+            </section>
+            {% endif %}
+            {% if currently_reading is not None %}
+            <section class="shelf-section-main" id="currently-reading">
+                <header class="selected-shelf"><h2>Currently reading</h2></header>
+                <div class="shelf-toolbar"><span class="shelf-count">{{ currently_reading|length }} book{{ currently_reading|length|pluralize }}</span></div>
+                <div class="shelf-books">
+                    {% for entry in currently_reading %}{% include "profiles/partials/shelf_book.html" %}
+                    {% empty %}<p class="shelf-empty">No books in progress.</p>{% endfor %}
+                </div>
+            </section>
+            {% endif %}
+            {% if finished is not None %}
+            <section class="shelf-section-main" id="finished">
+                <header class="selected-shelf"><h2>Finished</h2></header>
+                <div class="shelf-toolbar"><span class="shelf-count">{{ finished|length }} book{{ finished|length|pluralize }}</span></div>
+                <div class="shelf-books">
+                    {% for entry in finished %}{% include "profiles/partials/shelf_book.html" %}
+                    {% empty %}<p class="shelf-empty">No finished books yet.</p>{% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </div>
+    </div>
+</main>
+{% endblock %}

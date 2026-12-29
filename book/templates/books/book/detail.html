@@ -48,7 +48,7 @@
             </div>
             <p class="book-description">{{ book.annotation }}</p>
             <div class="book-actions">
-                <a class="detail-button primary" href="{% if request.user.is_authenticated %}{% url 'account:profile' username=request.user.username %}{% else %}{% url 'account:login' %}?next={{ book.get_absolute_url|urlencode }}{% endif %}">
+                <a class="detail-button primary" href="{{ book.get_absolute_url }}">
                     {% if has_userbook %}On my shelf ✓{% else %}My shelves{% endif %}
                 </a>
                 {% if request.user.is_authenticated and not has_reviewed %}

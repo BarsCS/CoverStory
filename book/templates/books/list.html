@@ -1,8 +1,8 @@
 {% load thumbnail %}
 {% for book in books %}
-<article class="catalog-book" data-title="{{ book.title }}" data-author="{{ book.author }}" data-rating="{{ book.average_rating|floatformat:'1u' }}">
+<article class="catalog-book" data-id="{{ book.id }}" data-title="{{ book.title }}" data-author="{{ book.author }}" data-rating="{{ book.average_rating|floatformat:'1u' }}">
     <a class="catalog-cover" href="{{ book.get_absolute_url }}" aria-label="View {{ book.title }}">
-        {% if book.cover %}<img src="{% thumbnail book.cover 300x0 %}" alt="" loading="lazy">{% endif %}
+        {% if book.cover %}<img src="{% thumbnail book.cover cover_size|default:"160x240" %}" alt="" width="160" height="240" loading="lazy">{% endif %}
     </a>
     <h3><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h3>
     <p class="catalog-author">{{ book.author }}</p>
